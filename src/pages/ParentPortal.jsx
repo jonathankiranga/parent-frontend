@@ -283,265 +283,180 @@ export default function ParentPortal() {
 
   if (step === 'dashboard') {
     const schoolGroups = buildSchoolGroups();
+    const childCount = (dashboard || []).length;
     return (
-      <div style={{ backgroundColor: '#F8F8F8', minHeight: '100vh' }}>
+      <div style={{ backgroundColor: '#F5F3F8', minHeight: '100vh', color: '#292433' }}>
         {exporting && (
-          <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000 }}>
-            <div style={{ background: '#fff', padding: 16, borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, minWidth: 280 }}>
+          <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(25,18,35,0.48)', zIndex: 1000, padding: 16 }}>
+            <div style={{ background: '#fff', padding: 20, borderRadius: 16, display: 'flex', alignItems: 'center', gap: 12, width: '100%', maxWidth: 340, boxShadow: '0 18px 50px rgba(0,0,0,0.18)' }}>
               <div className="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: '#7B4F9B', borderTopColor: 'transparent' }} />
               <div>
-                <div style={{ fontWeight: 700 }}>Preparing PDF…</div>
-                <div style={{ fontSize: 12, color: '#666' }}>Downloading necessary libraries — first time may take a few seconds</div>
+                <div style={{ fontWeight: 700 }}>Preparing your document…</div>
+                <div style={{ fontSize: 12, color: '#777', marginTop: 3 }}>This may take a few seconds.</div>
               </div>
             </div>
           </div>
         )}
 
-        <div className="max-w-lg mx-auto px-4 py-6">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="text-xs font-semibold tracking-wide" style={{ color: '#7B4F9B' }}>PARENT PORTAL</p>
-              <h1 className="text-xl font-bold" style={{ color: '#333' }}>{parentName || 'Welcome'}</h1>
-              <p className="text-xs mt-0.5" style={{ color: '#888' }}>{phone}</p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <InstallPrompt />
-              <button onClick={() => navigate('/help')} className="btn-ghost text-xs" aria-label="Help">❓</button>
-              <button onClick={() => { sessionStorage.removeItem('parent_phone'); sessionStorage.removeItem('parent_session_id'); sessionStorage.removeItem('parent_account_id'); setStep('phone'); setPhone(''); setDashboard(null); setCheckoutRequestId(null); setUpgrading(false); setUpgradeMsg(''); }} className="btn-secondary text-xs">Logout</button>
-            </div>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-2 mb-4">
-            <div className="card p-3 text-center">
-              <p className="text-lg font-bold" style={{ color: '#7B4F9B' }}>{(dashboard || []).length}</p>
-              <p className="text-xs" style={{ color: '#888' }}>Child{(dashboard || []).length === 1 ? '' : 'ren'}</p>
-            </div>
-            <div className="card p-3 text-center">
-              <p className="text-lg font-bold" style={{ color: '#7B4F9B' }}>{schoolGroups.length}</p>
-              <p className="text-xs" style={{ color: '#888' }}>School{schoolGroups.length === 1 ? '' : 's'}</p>
-            </div>
-          </div>
-
-          {/* Term / Year selector — applies to all PDF downloads */}
-          <div className="flex gap-2 mb-4">
-            <div className="flex-1">
-              <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Term</label>
-              <select
-                value={selectedTerm}
-                onChange={e => setSelectedTerm(e.target.value)}
-                className="input-field text-sm"
-              >
-                <option>Term 1</option>
-                <option>Term 2</option>
-                <option>Term 3</option>
-              </select>
-            </div>
-            <div style={{ width: 100 }}>
-              <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Year</label>
-              <select
-                value={selectedYear}
-                onChange={e => setSelectedYear(Number(e.target.value))}
-                className="input-field text-sm"
-              >
-                {[new Date().getFullYear(), new Date().getFullYear() - 1, new Date().getFullYear() - 2].map(y => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Plan status — quiet, honest, no pressure */}
-          {!isPremium ? (
-            <div className="card p-4 mb-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold" style={{ color: '#333' }}>Free plan</p>
-                  <p className="text-xs mt-0.5" style={{ color: '#888' }}>Viewing your children's fees is free. Report cards and WhatsApp alerts come with a subscription.</p>
-                </div>
-                <button onClick={() => { setShowUpgrade(s => !s); setUpgradeMsg(''); }} className="btn-secondary text-xs whitespace-nowrap">
-                  {showUpgrade ? 'Close' : 'Upgrade'}
-                </button>
+        <header style={{ background: 'linear-gradient(125deg, #39234D 0%, #684184 58%, #8761A0 100%)', color: '#fff', padding: '22px 18px 34px' }}>
+          <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p style={{ fontSize: 11, letterSpacing: '0.16em', fontWeight: 800, color: 'rgba(255,255,255,0.72)' }}>FAMILY PORTAL</p>
+                <h1 style={{ fontSize: 25, lineHeight: 1.2, fontWeight: 800, marginTop: 5 }}>{parentName ? `Hello, ${parentName}` : 'Welcome back'}</h1>
+                <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)', marginTop: 5 }}>{phone}</p>
               </div>
-              {prepaidBalance > 0 && (
-                <div className="mt-2 pt-2 border-t" style={{ borderColor: '#F0F0F0' }}>
-                  <p className="text-xs" style={{ color: '#7B4F9B' }}>
-                    Prepaid credit: KSh {Number(prepaidBalance).toLocaleString()} — automatically covers your next term(s).
-                  </p>
+              <div className="flex items-center gap-2">
+                <InstallPrompt />
+                <button onClick={() => navigate('/help')} aria-label="Help" title="Help" style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(255,255,255,0.13)', color: '#fff', border: '1px solid rgba(255,255,255,0.22)' }}>?</button>
+                <button onClick={() => { sessionStorage.removeItem('parent_phone'); sessionStorage.removeItem('parent_session_id'); sessionStorage.removeItem('parent_account_id'); setStep('phone'); setPhone(''); setDashboard(null); setCheckoutRequestId(null); setUpgrading(false); setUpgradeMsg(''); }} style={{ borderRadius: 10, padding: '9px 12px', fontSize: 12, fontWeight: 700, color: '#4B315C', background: '#fff' }}>Logout</button>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3" style={{ marginTop: 24, maxWidth: 430 }}>
+              <div style={{ background: 'rgba(255,255,255,0.13)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: 14, padding: '12px 14px' }}>
+                <p style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.1 }}>{childCount}</p>
+                <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.78)', marginTop: 4 }}>Linked {childCount === 1 ? 'child' : 'children'}</p>
+              </div>
+              <div style={{ background: 'rgba(255,255,255,0.13)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: 14, padding: '12px 14px' }}>
+                <p style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.1 }}>{schoolGroups.length}</p>
+                <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.78)', marginTop: 4 }}>Linked {schoolGroups.length === 1 ? 'school' : 'schools'}</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main style={{ maxWidth: 1080, margin: '-14px auto 0', padding: '0 16px 34px', position: 'relative' }}>
+          <section className="card" style={{ padding: 16, borderRadius: 16, boxShadow: '0 8px 28px rgba(44,30,57,0.07)' }}>
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <p style={{ fontSize: 14, fontWeight: 800, color: '#342840' }}>Your children</p>
+                <p style={{ fontSize: 12, color: '#827A89', marginTop: 3 }}>School information and documents for each child.</p>
+              </div>
+              <div className="flex items-end gap-2">
+                <div>
+                  <label className="block text-xs font-semibold mb-1" style={{ color: '#6F6677' }}>Term</label>
+                  <select value={selectedTerm} onChange={e => setSelectedTerm(e.target.value)} className="input-field text-sm" style={{ minWidth: 112 }}>
+                    <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+                  </select>
                 </div>
-              )}
+                <div>
+                  <label className="block text-xs font-semibold mb-1" style={{ color: '#6F6677' }}>Year</label>
+                  <select value={selectedYear} onChange={e => setSelectedYear(Number(e.target.value))} className="input-field text-sm" style={{ width: 92 }}>
+                    {[new Date().getFullYear(), new Date().getFullYear() - 1, new Date().getFullYear() - 2].map(y => <option key={y} value={y}>{y}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {!isPremium ? (
+            <section className="card" style={{ marginTop: 14, padding: 16, borderRadius: 15 }}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p style={{ fontSize: 14, fontWeight: 800, color: '#342840' }}>Family subscription</p>
+                  <p style={{ fontSize: 12, lineHeight: 1.5, color: '#77717F', marginTop: 4 }}>Fee information remains available on the free plan. A subscription unlocks report cards and the other premium services offered by the school.</p>
+                </div>
+                <button onClick={() => { setShowUpgrade(s => !s); setUpgradeMsg(''); }} className="btn-secondary text-xs whitespace-nowrap">{showUpgrade ? 'Close' : 'Manage'}</button>
+              </div>
+              {prepaidBalance > 0 && <p style={{ fontSize: 12, color: '#684184', marginTop: 10 }}>Prepaid credit: <strong>KSh {Number(prepaidBalance).toLocaleString()}</strong></p>}
               {showUpgrade && (
-                <div className="mt-3 pt-3 border-t" style={{ borderColor: '#F0F0F0' }}>
+                <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid #EEE9F1' }}>
                   {(schoolGroups.length > 0 ? schoolGroups.filter(g => g.children.length > 0 && !g.premium_active) : [{ school_id: null, school_name: 'All children', children: [] }]).map(g => (
-                    <div key={g.school_id || 'all'} className="flex items-center justify-between p-2.5 rounded-lg mb-2" style={{ backgroundColor: '#FAFAFA' }}>
-                      <div>
-                        <p className="text-xs font-semibold" style={{ color: '#333' }}>{g.school_name}</p>
-                        <p className="text-xs mt-0.5" style={{ color: '#888' }}>KSh {premiumPrice * Math.max(g.children.length, 1)} per term</p>
-                      </div>
-                      <button onClick={() => handleUpgrade(g.school_id)} disabled={upgrading}
-                        className="btn-primary text-xs whitespace-nowrap" style={{ padding: '7px 14px', fontSize: 12 }}>
-                        {upgrading ? 'Processing...' : `Pay via M-Pesa`}
-                      </button>
+                    <div key={g.school_id || 'all'} className="flex items-center justify-between gap-3" style={{ padding: 11, borderRadius: 11, background: '#F8F6FA', marginBottom: 8 }}>
+                      <div><p style={{ fontSize: 12, fontWeight: 700 }}>{g.school_name}</p><p style={{ fontSize: 11, color: '#827A89', marginTop: 3 }}>KSh {premiumPrice * Math.max(g.children.length, 1)} per term</p></div>
+                      <button onClick={() => handleUpgrade(g.school_id)} disabled={upgrading} className="btn-primary text-xs whitespace-nowrap">{upgrading ? 'Processing…' : 'Pay via M-Pesa'}</button>
                     </div>
                   ))}
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: '#555' }}>M-Pesa number to charge</label>
-                  <input
-                    type="tel"
-                    value={renewalPhone}
-                    onChange={(e) => setRenewalPhone(e.target.value)}
-                    className="input-field mb-2"
-                    placeholder="2547XXXXXXXX"
-                  />
-                  <p className="text-xs" style={{ color: '#999' }}>
-                    One payment per term. No auto-renewal, no hidden charges. You will receive an M-Pesa prompt to confirm with your PIN.
-                  </p>
-                  {upgradeMsg && <p className="text-xs mt-2" style={{ color: upgradeMsg.includes('Failed') || upgradeMsg.includes('failed') ? '#C62828' : '#2E7D32' }}>{upgradeMsg}</p>}
+                  <label className="block text-xs font-semibold mb-1" style={{ color: '#62596A' }}>M-Pesa number to charge</label>
+                  <input type="tel" value={renewalPhone} onChange={e => setRenewalPhone(e.target.value)} className="input-field" placeholder="2547XXXXXXXX" />
+                  <p style={{ fontSize: 11, color: '#89818F', marginTop: 7 }}>You will receive an M-Pesa prompt and confirm using your PIN. No automatic renewal.</p>
+                  {upgradeMsg && <p className="text-xs mt-2" style={{ color: upgradeMsg.toLowerCase().includes('fail') ? '#B42318' : '#247A45' }}>{upgradeMsg}</p>}
                 </div>
               )}
-            </div>
+            </section>
           ) : (
-            <div className="card p-4 mb-4" style={{ borderLeft: '4px solid #10B981', backgroundColor: '#F0FAF4' }}>
-              <div className="flex items-center gap-2">
-                <span style={{ fontSize: 18 }}>✓</span>
-                <div>
-                  <p className="text-sm font-semibold" style={{ color: '#2E7D32' }}>Subscription Active</p>
-                  <p className="text-xs" style={{ color: '#888' }}>
-                    {premiumExpires ? `Active until ${new Date(premiumExpires).toLocaleDateString()}` : 'No expiry date'} — all features unlocked
-                    {prepaidBalance > 0 ? ` · Prepaid credit KSh ${Number(prepaidBalance).toLocaleString()}` : ''}
-                  </p>
-                </div>
-              </div>
+            <section className="card" style={{ marginTop: 14, padding: 14, borderRadius: 15, borderLeft: '4px solid #299764', background: '#F1FAF5' }}>
+              <p style={{ fontSize: 13, fontWeight: 800, color: '#216B48' }}>✓ Subscription active</p>
+              <p style={{ fontSize: 12, color: '#64766B', marginTop: 4 }}>{premiumExpires ? `Active until ${new Date(premiumExpires).toLocaleDateString()}` : 'Your premium access is active'}{prepaidBalance > 0 ? ` · Prepaid credit KSh ${Number(prepaidBalance).toLocaleString()}` : ''}</p>
+            </section>
+          )}
+
+          {pdfNotice && <div className="card" style={{ marginTop: 14, padding: 12, borderLeft: '4px solid #C62828', borderRadius: 10 }}><p style={{ fontSize: 12, color: '#C62828' }}>{pdfNotice}</p></div>}
+
+          {childCount === 0 ? (
+            <section className="card" style={{ marginTop: 16, padding: '34px 20px', borderRadius: 16, textAlign: 'center' }}>
+              <div style={{ width: 52, height: 52, borderRadius: 16, background: '#F1EAF6', color: '#684184', display: 'grid', placeItems: 'center', margin: '0 auto 12px', fontSize: 23 }}>⌂</div>
+              <p style={{ fontSize: 15, fontWeight: 800, color: '#342840' }}>No children linked yet</p>
+              <p style={{ fontSize: 12, color: '#827A89', lineHeight: 1.6, maxWidth: 340, margin: '6px auto 0' }}>Ask your child’s school to register your phone number against the student record. Once linked, the child will appear here automatically.</p>
+            </section>
+          ) : (
+            <div style={{ marginTop: 20 }}>
+              {schoolGroups.map(g => (
+                <section key={g.school_id || g.school_name} style={{ marginBottom: 22 }}>
+                  <div className="flex items-center justify-between gap-2" style={{ marginBottom: 10 }}>
+                    <div className="flex items-center gap-2">
+                      <div style={{ width: 34, height: 34, borderRadius: 11, display: 'grid', placeItems: 'center', background: '#EDE5F3', color: '#684184', fontSize: 16 }}>⌂</div>
+                      <div><h2 style={{ fontSize: 14, fontWeight: 800, color: '#3C3047' }}>{g.school_name}</h2><p style={{ fontSize: 11, color: '#8A8290', marginTop: 2 }}>{g.children.length} {g.children.length === 1 ? 'child' : 'children'} · {g.premium_active ? 'School subscription active' : 'Free access'}</p></div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {g.children.map(child => (
+                      <article key={child.student_id} className="card" style={{ padding: 16, borderRadius: 15, border: '1px solid #EEE9F1', boxShadow: '0 5px 18px rgba(44,30,57,0.045)' }}>
+                        <div className="flex items-start gap-3">
+                          <div style={{ width: 46, height: 46, flexShrink: 0, borderRadius: 15, display: 'grid', placeItems: 'center', background: '#F0EAF5', color: '#684184', fontSize: 14, fontWeight: 800 }}>{initialsOf(child.full_name)}</div>
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <h3 style={{ fontSize: 15, fontWeight: 800, color: '#342840', overflowWrap: 'anywhere' }}>{child.full_name}</h3>
+                            <p style={{ fontSize: 12, color: '#827A89', marginTop: 3 }}>{child.class_name || 'Class not supplied'}</p>
+                          </div>
+                          {child.premium_active && <span style={{ fontSize: 10, fontWeight: 800, color: '#247A45', background: '#EAF6EF', borderRadius: 20, padding: '5px 8px', whiteSpace: 'nowrap' }}>Premium</span>}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2" style={{ marginTop: 15 }}>
+                          <div style={{ background: '#F8F6FA', borderRadius: 10, padding: 10 }}>
+                            <p style={{ fontSize: 10, color: '#8A8290', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em' }}>Last attendance</p>
+                            <p style={{ fontSize: 12, fontWeight: 800, marginTop: 5, color: child.last_attendance === 'Present' ? '#247A45' : child.last_attendance === 'Absent' ? '#B42318' : '#5F5667' }}>{child.last_attendance || 'Not available'}</p>
+                            {child.last_date && <p style={{ fontSize: 10, color: '#8A8290', marginTop: 2 }}>{fmtDate(child.last_date)}</p>}
+                          </div>
+                          <div style={{ background: '#F8F6FA', borderRadius: 10, padding: 10 }}>
+                            <p style={{ fontSize: 10, color: '#8A8290', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em' }}>Last fee payment</p>
+                            <p style={{ fontSize: 12, fontWeight: 800, color: '#4D3B5D', marginTop: 5 }}>{child.last_payment_amount ? `KSh ${Number(child.last_payment_amount).toLocaleString()}` : 'No payment shown'}</p>
+                            {child.last_payment_date && <p style={{ fontSize: 10, color: '#8A8290', marginTop: 2 }}>{fmtDate(child.last_payment_date)}</p>}
+                          </div>
+                        </div>
+                        {(child.can_view_results !== false || child.can_view_fees !== false) && (
+                          <div style={{ display: 'grid', gridTemplateColumns: child.can_view_results !== false && child.can_view_fees !== false ? '1fr 1fr' : '1fr', gap: 8, marginTop: 13 }}>
+                            {child.can_view_results !== false && <button onClick={() => handleDownloadAcademic(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40, opacity: !child.premium_active ? 0.65 : 1 }}> {child.premium_active ? `Academic report · ${selectedTerm}` : 'Academic report · Locked'} </button>}
+                            {child.can_view_fees !== false && <button onClick={() => handleDownloadFees(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40 }}>Fee statement · {selectedTerm}</button>}
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           )}
 
-          {pdfNotice && (
-            <div className="card p-3 mb-4" style={{ borderLeft: '4px solid #C62828' }}>
-              <p className="text-xs" style={{ color: '#C62828' }}>{pdfNotice}</p>
-            </div>
-          )}
-
-          <div className="space-y-3">
-            {(dashboard || []).length === 0 && (
-              <div className="card p-8 text-center">
-                <p className="text-sm font-semibold" style={{ color: '#333' }}>No children linked yet</p>
-                <p className="text-xs mt-1" style={{ color: '#888' }}>Ask your school to link your phone ({phone}) to your children.</p>
+          <div style={{ marginTop: 22 }}>
+            <MarketplaceBanner schoolId={schoolGroups[0]?.school_id} />
+            <button onClick={() => navigate('/market')} className="card w-full text-left" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 15, borderRadius: 14, marginTop: 12, cursor: 'pointer' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: '#F1EAF6', display: 'grid', placeItems: 'center', fontSize: 19 }}>🛍️</div>
+              <div><p style={{ fontSize: 13, fontWeight: 800, color: '#342840' }}>School Market</p><p style={{ fontSize: 11, color: '#827A89', marginTop: 3 }}>Uniforms, books and other school essentials.</p></div>
+              <span style={{ marginLeft: 'auto', color: '#9A91A0' }}>→</span>
+            </button>
+            {isPremium ? (
+              <button onClick={() => navigate('/merchant')} className="card w-full text-left" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 15, borderRadius: 14, marginTop: 10, cursor: 'pointer' }}>
+                <div style={{ width: 42, height: 42, borderRadius: 12, background: '#FFF3E0', display: 'grid', placeItems: 'center', fontSize: 19 }}>🛍️</div>
+                <div><p style={{ fontSize: 13, fontWeight: 800, color: '#342840' }}>Sell on School Market</p><p style={{ fontSize: 11, color: '#827A89', marginTop: 3 }}>Manage your listings and reach local families.</p></div>
+                <span style={{ marginLeft: 'auto', color: '#9A91A0' }}>→</span>
+              </button>
+            ) : (
+              <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 15, borderRadius: 14, marginTop: 10, opacity: 0.62 }}>
+                <div style={{ width: 42, height: 42, borderRadius: 12, background: '#F1EFF2', display: 'grid', placeItems: 'center', fontSize: 19 }}>🔒</div>
+                <div><p style={{ fontSize: 13, fontWeight: 800, color: '#655C6C' }}>Sell on School Market</p><p style={{ fontSize: 11, color: '#827A89', marginTop: 3 }}>Available with an active subscription.</p></div>
               </div>
             )}
-
-            {schoolGroups.map(g => (
-              <div key={g.school_id || g.school_name}>
-                <div className="flex items-center justify-between mb-2 mt-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#F6F2FA', fontSize: 13 }}>🏫</span>
-                    <div>
-                      <h2 className="text-sm font-bold leading-tight" style={{ color: '#333' }}>{g.school_name}</h2>
-                      <p className="text-xs" style={{ color: '#888' }}>{g.children.length} child{g.children.length === 1 ? '' : 'ren'}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {g.children.map(child => (
-                  <div key={child.student_id} className="card p-4 mb-3">
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-full flex items-center justify-center font-bold shrink-0"
-                        style={{ width: 44, height: 44, backgroundColor: 'rgba(123,79,155,0.12)', color: '#7B4F9B', fontSize: 15 }}>
-                        {initialsOf(child.full_name)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-semibold truncate" style={{ color: '#333' }}>{child.full_name}</h3>
-                          <span className="badge-present whitespace-nowrap">{child.class_name}</span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-2 flex-wrap">
-                          {child.last_attendance && (
-                            <span className="text-xs px-2 py-0.5 rounded-full font-medium"
-                              style={{
-                                backgroundColor: child.last_attendance === 'Present' ? '#E8F5E9' : '#FFEBEE',
-                                color: child.last_attendance === 'Present' ? '#2E7D32' : '#C62828'
-                              }}>
-                              {child.last_attendance}{child.last_date ? ` · ${fmtDate(child.last_date)}` : ''}
-                            </span>
-                          )}
-                          {child.last_payment_amount && (
-                            <span className="text-xs" style={{ color: '#888' }}>
-                              Paid KSh {child.last_payment_amount}{child.last_payment_date ? ` on ${fmtDate(child.last_payment_date)}` : ''}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    {(child.can_view_results !== false || child.can_view_fees !== false) && (
-                      <div className="flex gap-2 mt-3 pt-3 border-t" style={{ borderColor: '#F0F0F0' }}>
-                        {child.can_view_results !== false && (
-                          <button
-                            onClick={() => handleDownloadAcademic(child)}
-                            disabled={exporting}
-                            className="btn-secondary text-xs flex-1"
-                            style={!child.premium_active ? { opacity: 0.55 } : undefined}
-                          >
-                            Report Card{!child.premium_active ? ' — Locked' : ` (${selectedTerm})`}
-                          </button>
-                        )}
-                        {child.can_view_fees !== false && (
-                          <button
-                            onClick={() => handleDownloadFees(child)}
-                            disabled={exporting}
-                            className="btn-secondary text-xs flex-1"
-                          >
-                            Fee Statement ({selectedTerm})
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ))}
- 
-          <MarketplaceBanner schoolId={schoolGroups[0]?.school_id} />
-
-          <button onClick={() => navigate('/market')}
-            className="card p-4 flex items-center gap-3 w-full text-left"
-            style={{ display: 'flex', textDecoration: 'none', cursor: 'pointer' }}>
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#F6F2FA' }}>
-              <span style={{ fontSize: 18 }}>🛍️</span>
-            </div>
-            <div>
-              <p className="text-sm font-semibold" style={{ color: '#333' }}>School Market</p>
-              <p className="text-xs mt-0.5" style={{ color: '#888' }}>Uniforms, books & more from local sellers</p>
-            </div>
-            <span className="ml-auto" style={{ color: '#bbb' }}>→</span>
-          </button>
-
-          {isPremium ? (
-            <button onClick={() => navigate('/merchant')}
-              className="card p-4 flex items-center gap-3 w-full text-left"
-              style={{ display: 'flex', textDecoration: 'none', cursor: 'pointer' }}>
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#FFF3E0' }}>
-                <span style={{ fontSize: 18 }}>🛍️</span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold" style={{ color: '#333' }}>Sell on School Market</p>
-                <p className="text-xs mt-0.5" style={{ color: '#888' }}>List products, parents call you directly</p>
-              </div>
-              <span className="ml-auto" style={{ color: '#bbb' }}>→</span>
-            </button>
-          ) : (
-            <div className="card p-4 flex items-center gap-3" style={{ opacity: 0.6, cursor: 'not-allowed' }}
-              title="Available with an active subscription">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#F5F5F5' }}>
-                <span style={{ fontSize: 18 }}>🔒</span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold" style={{ color: '#aaa' }}>Sell on School Market</p>
-                <p className="text-xs mt-0.5" style={{ color: '#bbb' }}>Available with an active subscription</p>
-              </div>
-              <span className="ml-auto" style={{ color: '#ddd' }}>🔒</span>
-            </div>
-          )}
           </div>
-        </div>
+        </main>
       </div>
     );
   }
