@@ -45,9 +45,14 @@ api.interceptors.response.use(undefined, async (error) => {
   return Promise.reject(error);
 });
 
-export async function requestParentOtp(identifier) {
+export async function searchParentSchools(q) {
+  const { data } = await api.get('/api/schools/search', { params: { q } });
+  return data.schools || [];
+}
+
+export async function requestParentOtp(identifier, schoolId) {
   const value = String(identifier || '').trim();
-  const body = value.includes('@') ? { email: value } : { phone: value };
+  const body = value.includes('@') ? { email: value, school_id: schoolId } : { phone: value, school_id: schoolId };
   const { data } = await api.post('/api/parents/request-otp', body);
   return data;
 }
