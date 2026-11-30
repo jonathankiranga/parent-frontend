@@ -130,6 +130,13 @@ export async function verifyMerchantOtp(session_id, code) {
   return data;
 }
 
+export async function getChildAttendance(studentId, page = 1, limit = 30) {
+  const { data } = await api.get(`/api/parents/${encodeURIComponent(studentId)}/attendance`, {
+    params: { page, limit }
+  });
+  return data;
+}
+
 export async function getAcademicRecords(phone) {
   const { data } = await api.get(`/api/parents/academic-records/${encodeURIComponent(phone)}`);
   return data;
