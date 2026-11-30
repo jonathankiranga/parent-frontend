@@ -571,7 +571,7 @@ export default function ParentPortal() {
    <div className="relative max-w-lg py-12"><p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-white/65">Secure portal access</p><h1 className="text-4xl font-bold leading-tight xl:text-5xl">Stay connected to every step of their progress.</h1><p className="mt-5 max-w-md text-base leading-7 text-white/75">Follow school information, learning progress, attendance and fee records for your family.</p><div className="mt-9 space-y-4"><div className="flex items-center gap-3 text-sm text-white/85"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-xs">✓</span>View your linked children</div><div className="flex items-center gap-3 text-sm text-white/85"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-xs">✓</span>Follow learning and attendance information</div><div className="flex items-center gap-3 text-sm text-white/85"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-xs">✓</span>Access school fee records</div></div></div>
    <p className="relative text-xs text-white/55">CBC School Platform · Parent and guardian access</p>
  </aside><div className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10 lg:col-start-2">
-        <div className="mb-7 text-center">
+        <div className="mb-7 text-center lg:hidden">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-3" style={{ backgroundColor: '#7B4F9B' }}>
             <span className="text-2xl font-bold text-white">P</span>
           </div>
@@ -579,11 +579,6 @@ export default function ParentPortal() {
           <p className="text-sm mt-1" style={{ color: '#81758b' }}>Parent and Guardian Access</p>
         </div>
 
-        <div className="text-center mb-4">
-          <button onClick={() => navigate('/help')} style={{ color: 'rgba(255,255,255,0.85)', background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.35)', borderRadius: 8, padding: '6px 14px', fontSize: 13, cursor: 'pointer' }}>
-            ❓ Help &amp; Guide
-          </button>
-        </div>
 
         <div className="rounded-3xl border border-[#ece5f1] bg-white p-7 shadow-[0_20px_60px_rgba(56,32,79,0.09)] sm:p-9"><div className="mb-4 flex justify-end"><button onClick={()=>navigate('/help')} className="rounded-lg border border-[#e5dce9] bg-white px-3 py-2 text-xs font-semibold text-[#76509a]">Help &amp; Guide</button></div><div className="mb-7"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8b6aa0]">Parent portal</p><h2 className="text-3xl font-bold tracking-tight text-[#30213f]">{step === 'phone' ? 'Welcome' : 'Check your messages'}</h2><p className="mt-2 text-sm leading-6 text-[#766d7d]">{step === 'phone' ? 'Sign in to stay connected with your child’s school journey.' : 'Enter the one-time code sent to your email address or phone.'}</p></div>
           {step === 'phone' && (
