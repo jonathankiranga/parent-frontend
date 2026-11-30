@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import OTPInput from '../components/OTPInput.jsx';
 import MarketplaceBanner from '../components/MarketplaceBanner.jsx';
 import InstallPrompt from '../components/InstallPrompt.jsx';
-import api, { requestParentOtp, verifyParentOtp, getAcademicReport, getFeeStatement, getParentAccountDashboard } from '../utils/api.js';
+import api, { requestParentOtp, verifyParentOtp, getAcademicReport, getFeeStatement, getParentAccountDashboard, getAcademicRecords, getChildAttendance } from '../utils/api.js';
 
 export default function ParentPortal() {
   const navigate = useNavigate();
@@ -31,6 +31,9 @@ export default function ParentPortal() {
   const [renewalPhone, setRenewalPhone] = useState('');
   const [prepaidBalance, setPrepaidBalance] = useState(0);
   const [restoring, setRestoring] = useState(true);
+  const [academicRecords, setAcademicRecords] = useState([]);
+  const [attendanceDetails, setAttendanceDetails] = useState({});
+  const [attendanceLoading, setAttendanceLoading] = useState({});
 
   // Term selection — derive current term from month, one selector shared across all children
   function deriveCurrentTerm() {
@@ -57,6 +60,7 @@ export default function ParentPortal() {
       return;
     }
     setPhone(saved);
+    getAcademicRecords(saved).then(setAcademicRecords).catch(() => setAcademicRecords([]));
     loadParentDashboard().then(data => {
       setDashboard(data.children || []);
       setSchoolId(data.school_id);
@@ -110,6 +114,7 @@ export default function ParentPortal() {
       // Email logins resolve to the profile's canonical phone server-side
       const effective = v.phone || phone.trim();
       const data = await loadParentDashboard();
+      getAcademicRecords(effective).then(setAcademicRecords).catch(() => setAcademicRecords([]));
       setDashboard(data.children || []);
       setSchoolId(data.school_id);
       setSchoolsInfo(data.schools || []);
@@ -220,6 +225,23 @@ export default function ParentPortal() {
     } catch (err) {
       setUpgradeMsg(err.response?.data?.error || 'Upgrade failed');
       setUpgrading(false);
+    }
+  }
+
+  async function handleToggleAttendance(child) {
+    const studentId = child.student_id;
+    if (attendanceDetails[studentId]) {
+      setAttendanceDetails(current => { const next = { ...current }; delete next[studentId]; return next; });
+      return;
+    }
+    setAttendanceLoading(current => ({ ...current, [studentId]: true }));
+    try {
+      const data = await getChildAttendance(studentId, 1, 30);
+      setAttendanceDetails(current => ({ ...current, [studentId]: data }));
+    } catch (err) {
+      setAttendanceDetails(current => ({ ...current, [studentId]: { error: err.response?.data?.error || 'Unable to load attendance history.' } }));
+    } finally {
+      setAttendanceLoading(current => ({ ...current, [studentId]: false }));
     }
   }
 
