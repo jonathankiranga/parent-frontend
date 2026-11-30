@@ -444,6 +444,51 @@ export default function ParentPortal() {
                             {child.last_payment_date && <p style={{ fontSize: 10, color: '#8A8290', marginTop: 2 }}>{fmtDate(child.last_payment_date)}</p>}
                           </div>
                         </div>
+                        {child.can_view_results !== false && (() => {
+                          const record = (academicRecords || []).find(item => String(item.student_id) === String(child.student_id));
+                          const areas = record?.current?.areas || [];
+                          return (
+                            <div style={{ marginTop: 12, padding: 11, borderRadius: 11, background: '#F8F6FA' }}>
+                              <div className="flex items-center justify-between gap-2">
+                                <p style={{ fontSize: 11, fontWeight: 800, color: '#51445E' }}>CBC learning progress</p>
+                                <span style={{ fontSize: 10, color: '#8A8290' }}>{record?.current?.term || 'Current term'} · {record?.current?.year || selectedYear}</span>
+                              </div>
+                              {areas.length ? (
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7, marginTop: 9 }}>
+                                  {areas.map((area, index) => (
+                                    <div key={area.area_name + index} style={{ background: '#fff', border: '1px solid #EEE9F1', borderRadius: 8, padding: 8 }}>
+                                      <p style={{ fontSize: 10, color: '#6F6677', lineHeight: 1.35 }}>{area.area_name}</p>
+                                      <p style={{ fontSize: 11, fontWeight: 800, color: area.color || '#684184', marginTop: 4 }}>{area.level} · {area.label}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : <p style={{ fontSize: 11, color: '#8A8290', marginTop: 7 }}>No CBC assessment has been published for this term.</p>}
+                            </div>
+                          );
+                        })()}
+                        <button onClick={() => handleToggleAttendance(child)} disabled={Boolean(attendanceLoading[child.student_id])} className="btn-secondary text-xs" style={{ width: '100%', minHeight: 38, marginTop: 9 }}>
+                          {attendanceLoading[child.student_id] ? 'Loading attendance…' : attendanceDetails[child.student_id] ? 'Hide attendance history' : 'View attendance history'}
+                        </button>
+                        {attendanceDetails[child.student_id] && (
+                          <div style={{ marginTop: 9, padding: 10, borderRadius: 10, background: '#F8F6FA' }}>
+                            {attendanceDetails[child.student_id].error ? <p style={{ fontSize: 11, color: '#B42318' }}>{attendanceDetails[child.student_id].error}</p> : (
+                              <>
+                                <div className="flex items-center justify-between gap-2" style={{ marginBottom: 7 }}>
+                                  <p style={{ fontSize: 11, fontWeight: 800, color: '#51445E' }}>Attendance records</p>
+                                  <p style={{ fontSize: 10, color: '#8A8290' }}>{attendanceDetails[child.student_id].pagination?.total || 0} recorded</p>
+                                </div>
+                                {attendanceDetails[child.student_id].records?.length ? attendanceDetails[child.student_id].records.map((item, index) => (
+                                  <div key={item.attendance_date + index} className="flex items-center justify-between gap-3" style={{ padding: '7px 0', borderTop: '1px solid #EEE9F1' }}>
+                                    <span style={{ fontSize: 11, color: '#62596A' }}>{fmtDate(item.attendance_date)}</span>
+                                    <span style={{ fontSize: 11, fontWeight: 800, color: item.status === 'Present' ? '#247A45' : item.status === 'Absent' ? '#B42318' : item.status === 'Late' ? '#A15C00' : '#62596A' }}>{item.status}</span>
+                                  </div>
+                                )) : <p style={{ fontSize: 11, color: '#8A8290' }}>No attendance records have been entered.</p>}
+                                {attendanceDetails[child.student_id].pagination?.pages > 1 && <p style={{ fontSize: 10, color: '#8A8290', marginTop: 7 }}>Showing the latest 30 records. Older records are not displayed in this view.</p>}
+                              </>
+                            )}
+                          </div>
+                        )}
+
                         {(child.can_view_results !== false || child.can_view_fees !== false) && (
                           <div style={{ display: 'grid', gridTemplateColumns: child.can_view_results !== false && child.can_view_fees !== false ? '1fr 1fr' : '1fr', gap: 8, marginTop: 13 }}>
                             {child.can_view_results !== false && <button onClick={() => handleDownloadAcademic(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40, opacity: !child.premium_active ? 0.65 : 1 }}> {child.premium_active ? `Academic report · ${selectedTerm}` : 'Academic report · Locked'} </button>}
