@@ -228,6 +228,23 @@ export default function ParentPortal() {
     }
   }
 
+  async function handleLoadMoreAttendance(child) {
+    const studentId = child.student_id;
+    const current = attendanceDetails[studentId];
+    if (!current?.pagination || current.pagination.page >= current.pagination.pages) return;
+    setAttendanceLoading(state => ({ ...state, [studentId]: true }));
+    try {
+      const next = await getChildAttendance(studentId, current.pagination.page + 1, current.pagination.limit);
+      setAttendanceDetails(state => ({
+        ...state,
+        [studentId]: { ...next, records: [...(current.records || []), ...(next.records || [])] }
+      }));
+    } catch (err) {
+      setAttendanceDetails(state => ({ ...state, [studentId]: { ...current, error: err.response?.data?.error || 'Unable to load older attendance records.' } }));
+    } finally {
+      setAttendanceLoading(state => ({ ...state, [studentId]: false }));
+    }
+  }
   async function handleToggleAttendance(child) {
     const studentId = child.student_id;
     if (attendanceDetails[studentId]) {
@@ -483,7 +500,11 @@ export default function ParentPortal() {
                                     <span style={{ fontSize: 11, fontWeight: 800, color: item.status === 'Present' ? '#247A45' : item.status === 'Absent' ? '#B42318' : item.status === 'Late' ? '#A15C00' : '#62596A' }}>{item.status}</span>
                                   </div>
                                 )) : <p style={{ fontSize: 11, color: '#8A8290' }}>No attendance records have been entered.</p>}
-                                {attendanceDetails[child.student_id].pagination?.pages > 1 && <p style={{ fontSize: 10, color: '#8A8290', marginTop: 7 }}>Showing the latest 30 records. Older records are not displayed in this view.</p>}
+                                {attendanceDetails[child.student_id].pagination?.page < attendanceDetails[child.student_id].pagination?.pages && (
+                                  <button onClick={() => handleLoadMoreAttendance(child)} disabled={Boolean(attendanceLoading[child.student_id])} className="btn-secondary text-xs" style={{ width: '100%', minHeight: 34, marginTop: 8 }}>
+                                    {attendanceLoading[child.student_id] ? 'Loading…' : 'Load older attendance records'}
+                                  </button>
+                                )}
                               </>
                             )}
                           </div>
