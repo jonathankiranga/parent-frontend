@@ -619,7 +619,7 @@ export default function ParentPortal() {
               />
               <button type="submit" disabled={loading} className="btn-primary">{loading ? 'Sending...' : 'Continue with OTP'}</button>
               <p className="mt-3 text-center text-xs" style={{ color: '#81758b' }}>
-                Verify your email or phone first. Your linked schools will be displayed after OTP verification.
+                Enter your registered email or phone and request a 4-digit OTP. You will select from your linked schools only after verification.
               </p>
             </form>
           )}
