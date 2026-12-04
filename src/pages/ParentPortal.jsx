@@ -3,15 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import OTPInput from '../components/OTPInput.jsx';
 import MarketplaceBanner from '../components/MarketplaceBanner.jsx';
 import InstallPrompt from '../components/InstallPrompt.jsx';
-import api, { searchParentSchools, requestParentOtp, verifyParentOtp, getAcademicReport, getFeeStatement, getParentAccountDashboard, getAcademicRecords, getChildAttendance } from '../utils/api.js';
+import api, { requestParentOtp, verifyParentOtp, getAcademicReport, getFeeStatement, getParentAccountDashboard, getAcademicRecords, getChildAttendance } from '../utils/api.js';
 
 export default function ParentPortal() {
   const navigate = useNavigate();
   const [phone, setPhone] = useState('');
-  const [schoolSearch, setSchoolSearch] = useState('');
-  const [schoolResults, setSchoolResults] = useState([]);
-  const [selectedLoginSchool, setSelectedLoginSchool] = useState(null);
-  const [schoolSearchLoading, setSchoolSearchLoading] = useState(false);
+  const [loginSchools, setLoginSchools] = useState([]);
+  const [loginSchoolId, setLoginSchoolId] = useState('');
   const [step, setStep] = useState('phone');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -38,28 +36,6 @@ export default function ParentPortal() {
   const [academicRecords, setAcademicRecords] = useState([]);
   const [attendanceDetails, setAttendanceDetails] = useState({});
   const [attendanceLoading, setAttendanceLoading] = useState({});
-
-  useEffect(() => {
-    const query = schoolSearch.trim();
-    if (selectedLoginSchool || query.length < 2) {
-      setSchoolResults([]);
-      setSchoolSearchLoading(false);
-      return undefined;
-    }
-    let active = true;
-    const timer = setTimeout(async () => {
-      setSchoolSearchLoading(true);
-      try {
-        const results = await searchParentSchools(query);
-        if (active) setSchoolResults(results);
-      } catch (err) {
-        if (active) setSchoolResults([]);
-      } finally {
-        if (active) setSchoolSearchLoading(false);
-      }
-    }, 300);
-    return () => { active = false; clearTimeout(timer); };
-  }, [schoolSearch, selectedLoginSchool]);
 
   // Term selection — derive current term from month, one selector shared across all children
   function deriveCurrentTerm() {
@@ -120,12 +96,7 @@ export default function ParentPortal() {
     setLoading(true);
     setError('');
     try {
-      if (!selectedLoginSchool?.school_id) {
-        setError('Search for and select your child’s school before requesting an OTP.');
-        setLoading(false);
-        return;
-      }
-      const data = await requestParentOtp(identifier, selectedLoginSchool.school_id);
+      const data = await requestParentOtp(identifier);
       setSessionId(data.session_id);
       setStep('otp');
     } catch (err) {
@@ -140,12 +111,38 @@ export default function ParentPortal() {
     setError('');
     try {
       const v = await verifyParentOtp(sessionId, code);
-      // Email logins resolve to the profile's canonical phone server-side
+      if (!Array.isArray(v.schools) || !v.schools.length) {
+        throw new Error('No active school links were found for this parent account. Contact the school to check your parent records.');
+      }
       const effective = v.phone || phone.trim();
+      setPhone(effective);
+      setRenewalPhone(effective);
+      setLoginSchools(v.schools);
+      setLoginSchoolId('');
+      if (v.parent_account_id) sessionStorage.setItem('parent_account_id', String(v.parent_account_id));
+      sessionStorage.setItem('parent_phone', effective);
+      setStep('school');
+    } catch (err) {
+      setError(err.response?.data?.error || err.message || 'Invalid code');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSelectLoginSchool() {
+    if (!loginSchoolId) {
+      setError('Select one of the schools linked to your verified account.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const selected = loginSchools.find(s => String(s.school_id) === String(loginSchoolId));
+      if (!selected) throw new Error('The selected school is not linked to this verified account.');
       const data = await loadParentDashboard();
-      getAcademicRecords(effective).then(setAcademicRecords).catch(() => setAcademicRecords([]));
+      getAcademicRecords(phone).then(setAcademicRecords).catch(() => setAcademicRecords([]));
       setDashboard(data.children || []);
-      setSchoolId(data.school_id);
+      setSchoolId(selected.school_id);
       setSchoolsInfo(data.schools || []);
       setParentName(data.parent?.parent_name || '');
       setIsPremium(Boolean(data.premium_active));
@@ -155,15 +152,12 @@ export default function ParentPortal() {
       setPremiumTotal(data.premium_total || 100);
       setPremiumCount(data.premium_children_count || (data.children?.length || 1));
       setPrepaidBalance(data.prepaid_balance || 0);
-      setPhone(effective);
-      setRenewalPhone(effective);
-      if (v.parent_account_id) sessionStorage.setItem('parent_account_id', String(v.parent_account_id));
-      sessionStorage.setItem('parent_phone', effective); // persist across page refreshes
       setStep('dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Invalid code');
+      setError(err.response?.data?.error || err.message || 'Unable to load your parent account.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   // Poll for payment confirmation after STK push
@@ -612,44 +606,7 @@ export default function ParentPortal() {
         <div className="rounded-3xl border border-[#ece5f1] bg-white p-7 shadow-[0_20px_60px_rgba(56,32,79,0.09)] sm:p-9"><div className="mb-4 flex justify-end"><button onClick={()=>navigate('/help')} className="rounded-lg border border-[#e5dce9] bg-white px-3 py-2 text-xs font-semibold text-[#76509a]">Help &amp; Guide</button></div><div className="mb-7"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8b6aa0]">Parent portal</p><h2 className="text-3xl font-bold tracking-tight text-[#30213f]">{step === 'phone' ? 'Welcome' : 'Check your messages'}</h2><p className="mt-2 text-sm leading-6 text-[#766d7d]">{step === 'phone' ? 'Sign in to stay connected with your child’s school journey.' : 'Enter the one-time code sent to your email address or phone.'}</p></div>
           {step === 'phone' && (
             <form onSubmit={handleRequestOtp}>
-              <label className="mb-1.5 block text-sm font-medium" style={{ color: '#555' }}>Select your child’s school</label>
-              {selectedLoginSchool ? (
-                <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#d9c9e5] bg-[#f8f4fb] px-3 py-3">
-                  <div>
-                    <p className="text-xs text-[#806a8e]">Selected school</p>
-                    <p className="text-sm font-semibold text-[#39234D]">{selectedLoginSchool.school_name}</p>
-                    {selectedLoginSchool.region && <p className="text-xs text-[#766d7d]">{selectedLoginSchool.region}</p>}
-                  </div>
-                  <button type="button" onClick={() => { setSelectedLoginSchool(null); setSchoolSearch(''); }} className="text-xs font-semibold text-[#76509a]">Change</button>
-                </div>
-              ) : (
-                <>
-                  <input
-                    type="search"
-                    placeholder="Type at least 2 letters of the school name"
-                    value={schoolSearch}
-                    onChange={e => { setSchoolSearch(e.target.value); setSelectedLoginSchool(null); }}
-                    className="input-field mb-2"
-                    autoComplete="off"
-                    required
-                  />
-                  {schoolSearchLoading && <p className="mb-2 text-xs text-[#766d7d]">Searching schools…</p>}
-                  {schoolResults.length > 0 && (
-                    <div className="mb-4 max-h-48 overflow-y-auto rounded-xl border border-[#ece5f1] bg-white">
-                      {schoolResults.map(school => (
-                        <button key={school.school_id} type="button" onClick={() => { setSelectedLoginSchool(school); setSchoolSearch(school.school_name); setSchoolResults([]); }} className="block w-full border-b border-[#f0ebf3] px-3 py-3 text-left last:border-b-0 hover:bg-[#f8f4fb]">
-                          <span className="block text-sm font-semibold text-[#39234D]">{school.school_name}</span>
-                          {school.region && <span className="mt-0.5 block text-xs text-[#81758b]">{school.region}</span>}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {schoolSearch.trim().length >= 2 && !schoolSearchLoading && schoolResults.length === 0 && (
-                    <p className="mb-3 text-xs text-[#81758b]">No matching schools found. Check the name and try again.</p>
-                  )}
-                </>
-              )}
-              <label className="mb-1.5 mt-3 block text-sm font-medium" style={{ color: '#555' }}>Email or Phone Number</label>
+              <label className="mb-1.5 block text-sm font-medium" style={{ color: '#555' }}>Email or Phone Number</label>
               <input
                 type="text"
                 inputMode="email"
@@ -657,9 +614,13 @@ export default function ParentPortal() {
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
                 className="input-field mb-4"
+                autoComplete="email tel"
                 required
               />
-              <button type="submit" disabled={loading || !selectedLoginSchool} className="btn-primary">{loading ? 'Sending...' : 'Continue with OTP'}</button>
+              <button type="submit" disabled={loading} className="btn-primary">{loading ? 'Sending...' : 'Continue with OTP'}</button>
+              <p className="mt-3 text-center text-xs" style={{ color: '#81758b' }}>
+                Verify your email or phone first. Your linked schools will be displayed after OTP verification.
+              </p>
             </form>
           )}
           {step === 'otp' && (
@@ -670,6 +631,23 @@ export default function ParentPortal() {
               <button onClick={() => { sessionStorage.removeItem('parent_session_id'); sessionStorage.removeItem('parent_account_id'); setStep('phone'); setError(''); }} className="w-full mt-3 text-center text-sm" style={{ color: '#888' }}>← Change number</button>
             </div>
           )}
+          {step === 'school' && (
+            <div>
+              <p className="mb-3 text-sm text-[#766d7d]">Your contact has been verified. Select the school linked to your parent account.</p>
+              <label className="mb-1.5 block text-sm font-medium" style={{ color: '#555' }}>Your linked schools</label>
+              <select value={loginSchoolId} onChange={e => setLoginSchoolId(e.target.value)} className="input-field mb-4" required>
+                <option value="">Select your school</option>
+                {loginSchools.map(s => <option key={s.school_id} value={s.school_id}>{s.school_name}</option>)}
+              </select>
+              <button type="button" onClick={handleSelectLoginSchool} disabled={loading || !loginSchoolId} className="btn-primary">
+                {loading ? 'Opening parent portal...' : 'Continue to Parent Portal'}
+              </button>
+              <button type="button" onClick={() => { sessionStorage.removeItem('parent_session_id'); sessionStorage.removeItem('parent_account_id'); sessionStorage.removeItem('parent_phone'); setStep('phone'); setLoginSchools([]); setLoginSchoolId(''); setError(''); }} className="w-full mt-3 text-center text-sm" style={{ color: '#888' }}>
+                Use a different email or phone
+              </button>
+            </div>
+          )}
+
         </div>
         {error && <div className="mt-3 p-3 rounded-lg text-sm text-center" style={{ backgroundColor: '#FFEBEE', color: '#C62828' }}>{error}</div>}
         <MarketplaceBanner rotate />
