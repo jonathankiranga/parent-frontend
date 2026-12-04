@@ -120,7 +120,6 @@ export default function ParentPortal() {
       setLoginSchools(v.schools);
       setLoginSchoolId('');
       if (v.parent_account_id) sessionStorage.setItem('parent_account_id', String(v.parent_account_id));
-      sessionStorage.setItem('parent_phone', effective);
       setStep('school');
     } catch (err) {
       setError(err.response?.data?.error || err.message || 'Invalid code');
@@ -140,6 +139,7 @@ export default function ParentPortal() {
       const selected = loginSchools.find(s => String(s.school_id) === String(loginSchoolId));
       if (!selected) throw new Error('The selected school is not linked to this verified account.');
       const data = await loadParentDashboard();
+      sessionStorage.setItem('parent_phone', phone);
       getAcademicRecords(phone).then(setAcademicRecords).catch(() => setAcademicRecords([]));
       setDashboard(data.children || []);
       setSchoolId(selected.school_id);
@@ -628,7 +628,7 @@ export default function ParentPortal() {
               <p className="text-sm mb-1 text-center" style={{ color: '#666' }}>Enter the code sent to</p>
               <p className="text-base font-semibold mb-5 text-center" style={{ color: '#7B4F9B' }}>{phone}</p>
               <OTPInput onComplete={handleVerify} />
-              <button onClick={() => { sessionStorage.removeItem('parent_session_id'); sessionStorage.removeItem('parent_account_id'); setStep('phone'); setError(''); }} className="w-full mt-3 text-center text-sm" style={{ color: '#888' }}>← Change number</button>
+              <button onClick={() => { sessionStorage.removeItem('parent_session_id'); sessionStorage.removeItem('parent_account_id'); setStep('phone'); setError(''); }} className="w-full mt-3 text-center text-sm" style={{ color: '#888' }}>← Change email or phone</button>
             </div>
           )}
           {step === 'school' && (
