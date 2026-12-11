@@ -113,7 +113,7 @@ export default function ParentPortal() {
     try {
       const v = await verifyParentOtp(sessionId, code);
       if (!Array.isArray(v.schools) || !v.schools.length) {
-        throw new Error('No active school links were found for this parent account. Contact the school to check your parent records.');
+        throw new Error('No school links were found for this parent account. Contact the school to check that your parent–student relationship is recorded.');
       }
       const effective = v.phone || phone.trim();
       setPhone(effective);
