@@ -169,4 +169,18 @@ export async function deactivateMerchantProduct(merchantId, productId) {
   return data;
 }
 
+export async function getChildHomework(studentId) {
+  const { data } = await api.get('/api/parents/homework', { params: { student_id: studentId } });
+  return data;
+}
+
+export async function downloadChildHomeworkAttachment(studentId, assignmentId, attachmentId) {
+  const { data } = await api.get('/api/parents/homework/' + assignmentId + '/attachments/' + attachmentId, {
+    params: { student_id: studentId }, responseType: 'blob'
+  });
+  return data;
+}
+
+export default api;
+
 export default api;
