@@ -13,6 +13,7 @@ export default function HomeworkPanel({ child }) {
   const [assignments, setAssignments] = useState([]);
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(null);
+  const [downloadError, setDownloadError] = useState('');
 
   async function load() {
     setLoading(true); setError('');
@@ -32,7 +33,7 @@ export default function HomeworkPanel({ child }) {
 
   async function downloadAttachment(item, attachment) {
     setDownloading(attachment.attachment_id);
-    setError('');
+    setDownloadError('');
     try {
       const blob = await downloadChildHomeworkAttachment(child.student_id, item.assignment_id, attachment.attachment_id);
       const url = window.URL.createObjectURL(blob);
@@ -44,7 +45,7 @@ export default function HomeworkPanel({ child }) {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (e) {
-      setError(e.response?.data?.error || 'Unable to download this attachment. It may have expired.');
+      setDownloadError(e.response?.data?.error || 'Unable to download this attachment. It may have expired.');
     } finally {
       setDownloading(null);
     }
@@ -72,11 +73,12 @@ export default function HomeworkPanel({ child }) {
                 {item.due_at && <p style={{ fontSize: 10, color: '#81778A', marginTop: 6 }}>Due: {formatDate(item.due_at)}</p>}
                 {item.term_expires_at && <p style={{ fontSize: 10, color: '#81778A', marginTop: 4 }}>Attachments available until: {formatDate(item.term_expires_at)}</p>}
                 {Array.isArray(item.attachments) && item.attachments.length > 0 && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
-                  {item.attachments.map(attachment => <button key={attachment.attachment_id} type="button" disabled={downloading === attachment.attachment_id} onClick={() => downloadAttachment(item, attachment)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', padding: '8px 9px', border: '1px solid #E8E0ED', borderRadius: 8, color: '#684184', fontSize: 11, textAlign: 'left' }}>
+                  {item.attachments.map(attachment => attachment.status === 'available' ? <button key={attachment.attachment_id} type="button" disabled={downloading === attachment.attachment_id} onClick={() => downloadAttachment(item, attachment)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', padding: '8px 9px', border: '1px solid #E8E0ED', borderRadius: 8, color: '#684184', fontSize: 11, textAlign: 'left' }}>
                     <span style={{ overflowWrap: 'anywhere' }}>📎 {attachment.original_filename}</span>
                     <span style={{ whiteSpace: 'nowrap' }}>{downloading === attachment.attachment_id ? 'Downloading…' : 'Download'}</span>
-                  </button>)}
+                  </button> : <div key={attachment.attachment_id} style={{ padding: '8px 9px', border: '1px solid #EEE9F1', borderRadius: 8, color: '#8A8291', fontSize: 11, display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>📎 {attachment.original_filename}</span><span>Expired · file removed</span></div>)}
                 </div>}
+                {downloadError && <p style={{ color: '#B42318', fontSize: 10, marginTop: 6 }}>{downloadError}</p>}
               </article>
             ))}
           </div>}
