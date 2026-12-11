@@ -175,8 +175,6 @@ export default function ParentPortal() {
         if (r.data.status === 'completed') {
           clearInterval(timer);
           setCheckoutRequestId(null);
-          setIsPremium(true);
-          setRenewalRequired(false);
           setUpgrading(false);
           setUpgradeMsg('✓ Payment confirmed — subscription activated!');
           // Small delay so applyParentPayment on the backend finishes writing
@@ -221,24 +219,19 @@ export default function ParentPortal() {
     try {
       const targetPhone = (renewalPhone || phone).trim();
       const r = await api.post('/api/parents/upgrade', { phone: targetPhone, school_id: schoolId || undefined });
-      if (r.data.status === 'prepaid_activated' || r.data.status === 'confirmed') {
-        // Refresh school-scoped entitlements after prepaid or simulated activation.
+      if (r.data.status === 'prepaid_activated' || r.data.status === 'confirmed' || r.data.status === 'school_paid') {
         const data = await loadParentDashboard();
         setDashboard(data.children || []);
         setSchoolsInfo(data.schools || []);
         setParentName(prev => data.parent?.parent_name || prev);
         setIsPremium(Boolean(data.premium_active));
         setRenewalRequired(Boolean(data.renewal_required));
+        setPremiumExpires(data.parent?.premium_expires_at || null);
+        setPremiumPrice(data.premium_price || 0);
         setPremiumTotal(data.premium_total || 0);
+        setPremiumCount(data.premium_children_count || 0);
         setPrepaidBalance(data.prepaid_balance || 0);
-        setUpgradeMsg(r.data.status === 'prepaid_activated'
-          ? '✓ Prepaid balance applied — subscription activated'
-          : '✓ Subscription activated');
-        setUpgrading(false);
-      } else if (r.data.status === 'school_paid') {
-        setIsPremium(true);
-        setRenewalRequired(false);
-        setUpgradeMsg(r.data.message);
+        setUpgradeMsg(r.data.message || 'Subscription status updated.');
         setUpgrading(false);
       } else if (r.data.status === 'pending') {
         // STK push sent — start polling for confirmation
@@ -388,6 +381,41 @@ export default function ParentPortal() {
           </div>
         </header>
 
+        {!isPremium ? (
+          <main style={{ maxWidth: 760, margin: '-14px auto 0', padding: '0 16px 34px', position: 'relative' }}>
+            <section className="card" style={{ padding: 20, borderRadius: 16, boxShadow: '0 8px 28px rgba(44,30,57,0.07)' }}>
+              <p style={{ fontSize: 18, fontWeight: 800, color: '#342840' }}>Parent Portal subscription required</p>
+              <p style={{ fontSize: 13, lineHeight: 1.6, color: '#77717F', marginTop: 7 }}>
+                Your linked children and schools have been identified. Pay the termly subscription to unlock the Parent Portal.
+              </p>
+              <div style={{ marginTop: 16, padding: 13, borderRadius: 11, background: '#F8F6FA' }}>
+                <p style={{ fontSize: 12, color: '#827A89' }}>Linked children</p>
+                <p style={{ fontSize: 22, fontWeight: 800, color: '#342840' }}>{childCount}</p>
+              </div>
+              <div style={{ marginTop: 16 }}>
+                <p style={{ fontSize: 13, fontWeight: 800, color: '#342840', marginBottom: 8 }}>Subscription payment by school</p>
+                {schoolGroups.filter(g => g.children.length > 0 && !g.premium_active).map(g => (
+                  <div key={g.school_id} className="flex items-center justify-between gap-3" style={{ padding: 12, borderRadius: 11, background: '#F8F6FA', marginBottom: 8 }}>
+                    <div>
+                      <p style={{ fontSize: 12, fontWeight: 700, color: '#342840' }}>{g.school_name}</p>
+                      <p style={{ fontSize: 11, color: '#827A89', marginTop: 3 }}>{g.children.length} {g.children.length === 1 ? 'child' : 'children'} · KSh {(premiumPrice * g.children.length).toLocaleString()} per term</p>
+                    </div>
+                    <button onClick={() => handleUpgrade(g.school_id)} disabled={upgrading} className="btn-primary text-xs whitespace-nowrap">
+                      {upgrading ? 'Processing…' : 'Pay via M-Pesa'}
+                    </button>
+                  </div>
+                ))}
+                {schoolGroups.every(g => g.premium_active) && (
+                  <p style={{ fontSize: 12, color: '#247A45' }}>All linked schools have an active subscription. Refresh the portal to continue.</p>
+                )}
+              </div>
+              <label className="block text-xs font-semibold mb-1" style={{ color: '#62596A', marginTop: 14 }}>M-Pesa number to charge</label>
+              <input type="tel" value={renewalPhone} onChange={e => setRenewalPhone(e.target.value)} className="input-field" placeholder="2547XXXXXXXX" />
+              <p style={{ fontSize: 11, color: '#89818F', marginTop: 7 }}>An M-Pesa STK Push will be sent to this number. Enter your PIN to confirm payment.</p>
+              {upgradeMsg && <p className="text-xs mt-3" style={{ color: upgradeMsg.toLowerCase().includes('fail') || upgradeMsg.toLowerCase().includes('not configured') ? '#B42318' : '#247A45' }}>{upgradeMsg}</p>}
+            </section>
+          </main>
+        ) : (
         <main style={{ maxWidth: 1080, margin: '-14px auto 0', padding: '0 16px 34px', position: 'relative' }}>
           <section className="card" style={{ padding: 16, borderRadius: 16, boxShadow: '0 8px 28px rgba(44,30,57,0.07)' }}>
             <div className="flex items-center justify-between flex-wrap gap-3">
@@ -568,6 +596,7 @@ export default function ParentPortal() {
             )}
           </div>
         </main>
+        )}
       </div>
     );
   }
