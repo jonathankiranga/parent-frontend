@@ -321,10 +321,10 @@ export default function ParentPortal() {
     const groups = [];
     const ensure = (id, name) => {
       let g = groups.find(x => x.school_id === id);
-      if (!g) { g = { school_id: id, school_name: name || 'My School', children: [], premium_active: false }; groups.push(g); }
+      if (!g) { g = { school_id: id, school_name: name || 'My School', children: [], premium_active: false, demo_access: false }; groups.push(g); }
       return g;
     };
-    (schoolsInfo || []).forEach(s => { const g = ensure(s.school_id, s.school_name); g.premium_active = Boolean(s.premium_active); });
+    (schoolsInfo || []).forEach(s => { const g = ensure(s.school_id, s.school_name); g.premium_active = Boolean(s.premium_active); g.demo_access = Boolean(s.demo_access); });
     (dashboard || []).forEach(child => {
       const info = (schoolsInfo || []).find(s => s.school_id === child.school_id);
       const g = ensure(child.school_id, child.school_name || (info ? info.school_name : ''));
@@ -459,7 +459,7 @@ export default function ParentPortal() {
                   <div className="flex items-center justify-between gap-2" style={{ marginBottom: 10 }}>
                     <div className="flex items-center gap-2">
                       <div style={{ width: 34, height: 34, borderRadius: 11, display: 'grid', placeItems: 'center', background: '#EDE5F3', color: '#684184', fontSize: 16 }}>⌂</div>
-                      <div><h2 style={{ fontSize: 14, fontWeight: 800, color: '#3C3047' }}>{g.school_name}</h2><p style={{ fontSize: 11, color: '#8A8290', marginTop: 2 }}>{g.children.length} {g.children.length === 1 ? 'child' : 'children'} · {g.premium_active ? 'School subscription active' : 'Free access'}</p></div>
+                      <div><h2 style={{ fontSize: 14, fontWeight: 800, color: '#3C3047' }}>{g.school_name}</h2><p style={{ fontSize: 11, color: '#8A8290', marginTop: 2 }}>{g.children.length} {g.children.length === 1 ? 'child' : 'children'} · {g.demo_access ? 'Administrator demo access active' : g.premium_active ? 'School subscription active' : 'Free access'}</p></div>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -471,7 +471,7 @@ export default function ParentPortal() {
                             <h3 style={{ fontSize: 15, fontWeight: 800, color: '#342840', overflowWrap: 'anywhere' }}>{child.full_name}</h3>
                             <p style={{ fontSize: 12, color: '#827A89', marginTop: 3 }}>{child.class_name || 'Class not supplied'}</p>
                           </div>
-                          {child.premium_active && <span style={{ fontSize: 10, fontWeight: 800, color: '#247A45', background: '#EAF6EF', borderRadius: 20, padding: '5px 8px', whiteSpace: 'nowrap' }}>Premium</span>}
+                          {child.demo_access ? <span style={{ fontSize: 10, fontWeight: 800, color: '#805500', background: '#FFF4D6', borderRadius: 20, padding: '5px 8px', whiteSpace: 'nowrap' }}>Demo</span> : child.premium_active && <span style={{ fontSize: 10, fontWeight: 800, color: '#247A45', background: '#EAF6EF', borderRadius: 20, padding: '5px 8px', whiteSpace: 'nowrap' }}>Premium</span>}
                         </div>
                         <div className="grid grid-cols-2 gap-2" style={{ marginTop: 15 }}>
                           <div style={{ background: '#F8F6FA', borderRadius: 10, padding: 10 }}>
