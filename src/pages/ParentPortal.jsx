@@ -486,7 +486,7 @@ export default function ParentPortal() {
                           </div>
                         </div>
                         {(() => {
-                          <HomeworkPanel child={child} />
+                          {child.premium_active && <HomeworkPanel child={child} />}
                           const record = (academicRecords || []).find(item => String(item.student_id) === String(child.student_id));
                           const areas = record?.current?.areas || [];
                           return (
