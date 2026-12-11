@@ -79,7 +79,7 @@ export default function HomeworkPanel({ child }) {
                   </button> : <div key={attachment.attachment_id} style={{ padding: '8px 9px', border: '1px solid #EEE9F1', borderRadius: 8, color: '#8A8291', fontSize: 11, display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>📎 {attachment.original_filename}</span><span>Expired · file removed</span></div>)}
                 </div>}
                 {Array.isArray(item.links) && item.links.length > 0 && <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
-                  {item.links.map(resource => <a key={resource.link_id} href={resource.url} target="_blank" rel="noopener noreferrer" style={{ padding: '8px 9px', border: '1px solid #E8E0ED', borderRadius: 8, color: '#684184', fontSize: 11, overflowWrap: 'anywhere' }}>↗ {resource.label}</a>)}
+                  {item.links.map(resource => resource.expired ? <div key={resource.link_id} style={{ padding: '8px 9px', border: '1px solid #EEE9F1', borderRadius: 8, color: '#8A8291', fontSize: 11 }}>↗ {resource.label} · Expired</div> : <a key={resource.link_id} href={resource.url} target="_blank" rel="noopener noreferrer" style={{ padding: '8px 9px', border: '1px solid #E8E0ED', borderRadius: 8, color: '#684184', fontSize: 11, overflowWrap: 'anywhere' }}>↗ {resource.label}</a>)}
                 </div>}
                 {downloadError && <p style={{ color: '#B42318', fontSize: 10, marginTop: 6 }}>{downloadError}</p>}
               </article>
