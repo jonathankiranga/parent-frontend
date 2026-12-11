@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import OTPInput from '../components/OTPInput.jsx';
 import MarketplaceBanner from '../components/MarketplaceBanner.jsx';
 import InstallPrompt from '../components/InstallPrompt.jsx';
+import HomeworkPanel from '../components/HomeworkPanel.jsx';
 import api, { requestParentOtp, verifyParentOtp, getAcademicReport, getFeeStatement, getParentAccountDashboard, getAcademicRecords, getChildAttendance } from '../utils/api.js';
 
 export default function ParentPortal() {
@@ -484,6 +485,7 @@ export default function ParentPortal() {
                             {child.last_payment_date && <p style={{ fontSize: 10, color: '#8A8290', marginTop: 2 }}>{fmtDate(child.last_payment_date)}</p>}
                           </div>
                         </div>
+                        {child.premium_active && <HomeworkPanel child={child} />}
                         {child.can_view_results !== false && (() => {
                           const record = (academicRecords || []).find(item => String(item.student_id) === String(child.student_id));
                           const areas = record?.current?.areas || [];
