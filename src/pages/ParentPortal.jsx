@@ -486,7 +486,7 @@ export default function ParentPortal() {
                           </div>
                         </div>
                         {child.premium_active && <HomeworkPanel child={child} />}
-                        {child.can_view_results !== false && (() => {
+                        {(() => {
                           const record = (academicRecords || []).find(item => String(item.student_id) === String(child.student_id));
                           const areas = record?.current?.areas || [];
                           return (
@@ -535,12 +535,10 @@ export default function ParentPortal() {
                           </div>
                         )}
 
-                        {(child.can_view_results !== false || child.can_view_fees !== false) && (
-                          <div style={{ display: 'grid', gridTemplateColumns: child.can_view_results !== false && child.can_view_fees !== false ? '1fr 1fr' : '1fr', gap: 8, marginTop: 13 }}>
-                            {child.can_view_results !== false && <button onClick={() => handleDownloadAcademic(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40, opacity: !child.premium_active ? 0.65 : 1 }}> {child.premium_active ? `Academic report · ${selectedTerm}` : 'Academic report · Locked'} </button>}
-                            {child.can_view_fees !== false && <button onClick={() => handleDownloadFees(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40 }}>Fee statement · {selectedTerm}</button>}
-                          </div>
-                        )}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 13 }}>
+                          <button onClick={() => handleDownloadAcademic(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40, opacity: !child.premium_active ? 0.65 : 1 }}> {child.premium_active ? `Academic report · ${selectedTerm}` : 'Academic report · Locked'} </button>
+                          <button onClick={() => handleDownloadFees(child)} disabled={exporting} className="btn-secondary text-xs" style={{ minHeight: 40 }}>Fee statement · {selectedTerm}</button>
+                        </div>
                       </article>
                     ))}
                   </div>
