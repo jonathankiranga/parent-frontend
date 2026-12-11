@@ -183,4 +183,3 @@ export async function downloadChildHomeworkAttachment(studentId, assignmentId, a
 
 export default api;
 
-export default api;
