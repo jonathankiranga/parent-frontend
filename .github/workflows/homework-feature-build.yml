@@ -3,6 +3,7 @@ name: Parent portal build
 on:
   push:
     branches:
+      - master
       - feature/homework-assignments-ready
   pull_request:
     branches:
