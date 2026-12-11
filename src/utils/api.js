@@ -175,4 +175,11 @@ export async function getChildHomework(studentId) {
   return data;
 }
 
+export async function downloadChildHomeworkAttachment(studentId, assignmentId, attachmentId) {
+  const { data } = await api.get('/api/parents/homework/' + assignmentId + '/attachments/' + attachmentId, {
+    params: { student_id: studentId }, responseType: 'blob'
+  });
+  return data;
+}
+
 export default api;
