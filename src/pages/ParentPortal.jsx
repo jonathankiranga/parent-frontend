@@ -176,19 +176,26 @@ export default function ParentPortal() {
           clearInterval(timer);
           setCheckoutRequestId(null);
           setUpgrading(false);
-          setUpgradeMsg('✓ Payment confirmed — subscription activated!');
-          // Small delay so applyParentPayment on the backend finishes writing
-          // before we re-fetch the dashboard (avoids reading stale is_premium).
+          setUpgradeMsg('✓ Payment confirmed. Updating your subscription access…');
+          // Re-read the server entitlement after the payment callback is applied.
           setTimeout(() => {
             loadParentDashboard().then(data => {
               setDashboard(data.children || []);
               setSchoolsInfo(data.schools || []);
               setParentName(prev => data.parent?.parent_name || prev);
               setPremiumExpires(data.parent?.premium_expires_at || null);
+              setPremiumPrice(data.premium_price || 0);
+              setPremiumTotal(data.premium_total || 0);
+              setPremiumCount(data.premium_children_count || 0);
               setPrepaidBalance(data.prepaid_balance || 0);
               setIsPremium(Boolean(data.premium_active));
               setRenewalRequired(Boolean(data.renewal_required));
-            }).catch(() => {});
+              setUpgradeMsg(data.premium_active
+                ? '✓ Subscription confirmed. Parent Portal access is now unlocked.'
+                : '✓ Payment received. Another linked school still has an unpaid subscription.');
+            }).catch(() => {
+              setUpgradeMsg('Payment was confirmed. Refresh the Parent Portal to check your subscription access.');
+            });
           }, 2000);
         } else if (r.data.status === 'paid_unapplied') {
           clearInterval(timer);
