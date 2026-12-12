@@ -167,17 +167,7 @@ export async function downloadAcademicPdf(report, childName, phone, term, year) 
   areas.forEach((a) => {
     const strands = a.strands || [];
     const summative = a.summative || [];
-    if (!strands.length && !summative.length) {
-      // Learning area with no scores yet — still show as a blank row for completeness
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      doc.text(String(a.area_name || '').toUpperCase(), M, y + 5.5);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      y += 7;
-    }
-
-    // Area title
+    // Render each learning area heading exactly once, including areas without scores.
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
     doc.text(String(a.area_name || '').toUpperCase(), M, y + 5);
