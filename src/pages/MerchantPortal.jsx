@@ -49,10 +49,17 @@ export default function MerchantPortal({ phone: parentPhone, onBack }) {
         price: parseFloat(prodForm.price) || 0,
         description: prodForm.description
       });
+      let pictureError = '';
       if (productImage) {
-        await uploadMerchantProductImage(merchantId, created.product_id, productImage, imageExpiresAt);
+        try {
+          await uploadMerchantProductImage(merchantId, created.product_id, productImage, imageExpiresAt);
+        } catch (uploadError) {
+          pictureError = uploadError.response?.data?.error || 'The picture could not be uploaded.';
+        }
       }
-      setProdMsg(productImage ? 'Listing published with an expiring picture.' : 'Listing published');
+      setProdMsg(pictureError
+        ? 'Listing published, but picture upload failed: ' + pictureError
+        : (productImage ? 'Listing published with an expiring picture.' : 'Listing published'));
       setProdForm({ name: '', category: prodForm.category, price: '', description: '' });
       setProductImage(null);
       setImageExpiresAt('');
