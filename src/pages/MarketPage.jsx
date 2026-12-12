@@ -35,7 +35,7 @@ export default function MarketPage({ onBack }) {
 
   function imageSrc(path) {
     if (!path) return '';
-    return /^https?:\\/\\//i.test(path) ? path : API_BASE + path;
+    return /^https?:\/\//i.test(path) ? path : API_BASE + path;
   }
 
   return (
