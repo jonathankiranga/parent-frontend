@@ -159,6 +159,19 @@ export async function addMerchantProduct(body) {
   return data;
 }
 
+export async function uploadMerchantProductImage(merchantId, productId, file, expiresAt) {
+  const bytes = await file.arrayBuffer();
+  const { data } = await api.post('/api/merchants/products/' + encodeURIComponent(productId) + '/image', bytes, {
+    headers: {
+      'Content-Type': file.type,
+      'X-Merchant-Id': merchantId,
+      'X-Image-Expires-At': expiresAt
+    },
+    transformRequest: [(value) => value]
+  });
+  return data;
+}
+
 export async function getMerchantProducts(merchantId) {
   const { data } = await api.get('/api/merchants/products', { params: { merchant_id: merchantId } });
   return data;
