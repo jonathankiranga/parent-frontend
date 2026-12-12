@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { merchantAutoLogin, addMerchantProduct, getMerchantProducts, deactivateMerchantProduct } from '../utils/api.js';
+import { merchantAutoLogin, addMerchantProduct, uploadMerchantProductImage, getMerchantProducts, deactivateMerchantProduct } from '../utils/api.js';
 
 export default function MerchantPortal({ phone: parentPhone, onBack }) {
   const [status, setStatus] = useState('loading');
@@ -7,6 +7,8 @@ export default function MerchantPortal({ phone: parentPhone, onBack }) {
   const [businessName, setBusinessName] = useState('');
   const [products, setProducts] = useState([]);
   const [prodForm, setProdForm] = useState({ name: '', category: 'Uniforms', price: '', description: '' });
+  const [productImage, setProductImage] = useState(null);
+  const [imageExpiresAt, setImageExpiresAt] = useState('');
   const [prodMsg, setProdMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -35,15 +37,25 @@ export default function MerchantPortal({ phone: parentPhone, onBack }) {
     e.preventDefault();
     setLoading(true); setProdMsg('');
     try {
-      await addMerchantProduct({
+      if (productImage && !imageExpiresAt) {
+        setProdMsg('Choose an expiry date for the product picture.');
+        setLoading(false);
+        return;
+      }
+      const created = await addMerchantProduct({
         merchant_id: merchantId,
         name: prodForm.name,
         category: prodForm.category,
         price: parseFloat(prodForm.price) || 0,
         description: prodForm.description
       });
-      setProdMsg('Listing published');
+      if (productImage) {
+        await uploadMerchantProductImage(merchantId, created.product_id, productImage, imageExpiresAt);
+      }
+      setProdMsg(productImage ? 'Listing published with an expiring picture.' : 'Listing published');
       setProdForm({ name: '', category: prodForm.category, price: '', description: '' });
+      setProductImage(null);
+      setImageExpiresAt('');
       const d = await getMerchantProducts(merchantId);
       setProducts(d.products || []);
     } catch (err) {
@@ -139,6 +151,21 @@ export default function MerchantPortal({ phone: parentPhone, onBack }) {
                   <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Description (optional)</label>
                   <textarea value={prodForm.description} onChange={e => setProdForm(f => ({ ...f, description: e.target.value }))} rows={2} className="input-field" placeholder="Sizes available, condition, collection point..." />
                 </div>
+                <div>
+                  <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Product picture (optional)</label>
+                  <input type="file" accept="image/png,image/jpeg,image/webp"
+                    onChange={e => { const file = e.target.files?.[0] || null; setProductImage(file); if (!file) setImageExpiresAt(''); }}
+                    className="input-field" />
+                  <p className="text-[11px] mt-1" style={{ color: '#888' }}>JPG, PNG or WebP · maximum 2 MB. A picture must have an expiry date.</p>
+                </div>
+                {productImage && (
+                  <div>
+                    <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Picture expiry date (required)</label>
+                    <input type="date" min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+                      value={imageExpiresAt} onChange={e => setImageExpiresAt(e.target.value)} className="input-field" required />
+                    <p className="text-[11px] mt-1" style={{ color: '#888' }}>The picture will be deleted after this date. The product listing will remain.</p>
+                  </div>
+                )}
                 <button type="submit" disabled={loading} className="btn-primary">{loading ? 'Publishing...' : 'Publish Listing'}</button>
               </form>
               {prodMsg && <p className="text-xs mt-2 text-center" style={{ color: prodMsg.includes('ail') ? '#C62828' : '#2E7D32' }}>{prodMsg}</p>}
@@ -153,6 +180,8 @@ export default function MerchantPortal({ phone: parentPhone, onBack }) {
                       <div className="min-w-0">
                         <p className="text-sm truncate" style={{ color: p.active ? '#333' : '#999' }}>{p.name}</p>
                         <p className="text-xs" style={{ color: '#888' }}>KSh {Number(p.price || 0).toLocaleString()} · {p.category}{p.active ? '' : ' · hidden'}</p>
+                        {p.has_image && <p className="text-[11px]" style={{ color: '#777' }}>Picture expires: {String(p.image_expires_at || '').slice(0, 10)}</p>}
+                        {!p.has_image && p.image_expires_at && <p className="text-[11px]" style={{ color: '#999' }}>Picture expired and deleted</p>}
                       </div>
                       {Boolean(p.active) && (
                         <button onClick={() => handleHideProduct(p.product_id)} className="text-xs shrink-0" style={{ color: '#C62828' }}>Hide</button>
