@@ -229,8 +229,8 @@ export async function downloadAcademicPdf(report, childName, phone, term, year) 
   y += 10;
 
   // ---------- Remarks & signatures ----------
-  const sigBlock = (title, name, remark) => {
-    if (y > pageH - 55) { doc.addPage(); y = 20; }
+  const sigBlock = (title, name, remark, signatureDataUrl = null) => {
+    if (y > pageH - 60) { doc.addPage(); y = 20; }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
     doc.text(title, M, y);
@@ -239,18 +239,22 @@ export async function downloadAcademicPdf(report, childName, phone, term, year) 
     doc.setFontSize(8.5);
     if (remark) y = addWrappedText(doc, remark, M, y, W, 4);
     doc.setLineWidth(0.3);
-    doc.line(M, y + 6, M + 80, y + 6);
-    doc.line(pageW - M - 40, y + 6, pageW - M, y + 6);
+    doc.line(M, y + 14, M + 80, y + 14);
+    doc.line(pageW - M - 40, y + 14, pageW - M, y + 14);
+    if (signatureDataUrl) {
+      try { doc.addImage(signatureDataUrl, 'PNG', M, y + 1, 32, 11); } catch (_) { /* keep signature line if image cannot be embedded */ }
+    }
     doc.setFontSize(7.5);
-    doc.text(name ? `Name: ${name}` : 'Signature & Date', M, y + 10);
-    doc.text('Signature & Date', pageW - M - 40, y + 10);
-    y += 18;
+    doc.text(name ? `Name: ${name}` : 'Signature & Date', M, y + 19);
+    doc.text('Signature & Date', pageW - M - 40, y + 19);
+    y += 26;
   };
 
   sigBlock(
     'CLASS TEACHER',
-    settings.show_teacher_name ? settings.teacher_name : null,
-    settings.show_final_remarks ? settings.final_remarks : null
+    report?.class_teacher?.name || null,
+    settings.show_final_remarks ? settings.final_remarks : null,
+    report?.class_teacher?.signature_data_url || null
   );
   sigBlock(
     'HEAD TEACHER',
